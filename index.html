@@ -8,17 +8,36 @@
 body{background:radial-gradient(ellipse at 50% 110%,#26103a 0,#0c0718 48%,#030208 100%)}
 canvas{position:fixed;inset:0;width:100%;height:100%}
 .glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 15%,#03020888 100%)}
-.center{position:fixed;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;padding:20px}
-.year{font-size:clamp(5rem,22vw,14rem);font-weight:950;letter-spacing:-.09em;line-height:.9;color:#fff;text-shadow:0 0 12px #fff,0 0 35px #ffcf5c,0 0 90px #ff9d00;animation:pulse 3s ease-in-out infinite}
-.caption{margin-top:22px;font-size:clamp(1rem,3vw,1.7rem);font-weight:800;letter-spacing:.28em;color:#ffe8ad;text-shadow:0 0 18px #ffb52e}
-.flag{margin-top:12px;font-size:1.1rem;letter-spacing:.18em;color:#fff9}
-.tap{position:fixed;bottom:max(25px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#ffffff9c;font-size:12px;letter-spacing:.12em;animation:fade 2s infinite alternate}
-@keyframes pulse{50%{transform:scale(1.035);filter:brightness(1.25)}}@keyframes fade{to{opacity:.35}}
+.center{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:20px}
+.eyebrow{font-size:clamp(.8rem,2.8vw,1.2rem);font-weight:800;letter-spacing:.2em;color:#ffe8ad;text-shadow:0 0 18px #ffb52e}
+.year{font-size:clamp(4.5rem,19vw,11rem);font-weight:950;letter-spacing:-.09em;line-height:.95;color:#fff;text-shadow:0 0 12px #fff,0 0 35px #ffcf5c,0 0 90px #ff9d00;animation:pulse 3s ease-in-out infinite;margin:8px 0}
+.timer{display:flex;gap:clamp(7px,2vw,18px);margin:clamp(12px,3vh,25px) 0}
+.unit{min-width:clamp(64px,17vw,118px);padding:clamp(10px,2vw,18px) 8px;border:1px solid #ffd77788;border-radius:15px;background:#120b20bb;box-shadow:0 0 24px #ffb52e22,inset 0 0 18px #ffb52e12;backdrop-filter:blur(8px)}
+.num{display:block;font-size:clamp(2rem,7vw,4.2rem);font-weight:900;line-height:1.05;color:#fff;text-shadow:0 0 18px #ffb52e}
+.unit small{display:block;margin-top:7px;color:#ffe8ad;font-size:clamp(.65rem,2vw,.9rem);font-weight:700}
+.caption{font-size:clamp(.9rem,3vw,1.5rem);font-weight:850;letter-spacing:.2em;color:#ffe8ad;text-shadow:0 0 18px #ffb52e}
+.flag{margin-top:12px;font-size:1rem;letter-spacing:.18em;color:#fff9}
+.tap{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#ffffff9c;font-size:11px;letter-spacing:.1em;animation:fade 2s infinite alternate}
+@keyframes pulse{50%{transform:scale(1.025);filter:brightness(1.25)}}@keyframes fade{to{opacity:.35}}
 </style></head>
 <body><canvas id="sky"></canvas><div class="glow"></div>
-<main class="center"><div class="year">2027</div><div class="caption">HAPPY NEW YEAR</div><div class="flag">🇧🇭  BAHRAIN  🇧🇭</div></main>
+<main class="center">
+<div class="eyebrow" id="status">COUNTDOWN TO MIDNIGHT</div>
+<div class="year">2027</div>
+<div class="timer" id="timer" aria-label="Countdown">
+<div class="unit"><span class="num" id="days">00</span><small>يوم</small></div>
+<div class="unit"><span class="num" id="hours">00</span><small>ساعة</small></div>
+<div class="unit"><span class="num" id="minutes">00</span><small>دقيقة</small></div>
+<div class="unit"><span class="num" id="seconds">00</span><small>ثانية</small></div>
+</div>
+<div class="caption" id="caption">HAPPY NEW YEAR</div>
+<div class="flag">🇧🇭  BAHRAIN · UTC+3  🇧🇭</div>
+</main>
 <div class="tap">TAP ANYWHERE FOR CELEBRATION SOUND ✨</div>
 <script>
+const target=Date.parse('2027-01-01T00:00:00+03:00');
+const $=id=>document.getElementById(id);
+function updateCountdown(){let left=Math.max(0,target-Date.now());let d=Math.floor(left/86400000);let h=Math.floor(left%86400000/3600000);let m=Math.floor(left%3600000/60000);let s=Math.floor(left%60000/1000);$('days').textContent=String(d).padStart(2,'0');$('hours').textContent=String(h).padStart(2,'0');$('minutes').textContent=String(m).padStart(2,'0');$('seconds').textContent=String(s).padStart(2,'0');if(left===0){$('status').textContent='كل عام والبحرين بخير';$('caption').textContent='HAPPY NEW YEAR 2027';$('timer').style.display='none'}}updateCountdown();setInterval(updateCountdown,250);
 const c=document.getElementById('sky'),ctx=c.getContext('2d');let w,h,stars=[],rockets=[],sparks=[],last=0;
 function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;ctx.setTransform(1,0,0,1,0,0);stars=Array.from({length:130},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.3,a:Math.random(),s:Math.random()*.025+.006}))}addEventListener('resize',resize);resize();
 function burst(x,y){let hue=Math.random()*360,n=100+Math.random()*80;for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,v=Math.random()*5+1.2;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,decay:.006+Math.random()*.012,size:Math.random()*2.8+1,hue})}}
@@ -28,6 +47,6 @@ if(t-last>430){launch();if(Math.random()>.45)launch();last=t}
 for(let i=rockets.length-1;i>=0;i--){let r=rockets[i],dx=r.tx-r.x,dy=r.ty-r.y,d=Math.hypot(dx,dy);if(d<r.v*1.5){burst(r.x,r.y);rockets.splice(i,1);continue}r.x+=dx/d*r.v;r.y+=dy/d*r.v;ctx.fillStyle='hsl('+r.hue+' 100% 70%)';ctx.shadowBlur=18;ctx.shadowColor=ctx.fillStyle;ctx.beginPath();ctx.arc(r.x,r.y,3*devicePixelRatio,0,7);ctx.fill();ctx.shadowBlur=0}
 for(let i=sparks.length-1;i>=0;i--){let p=sparks[i];p.x+=p.vx*devicePixelRatio;p.y+=p.vy*devicePixelRatio;p.vy+=.025*devicePixelRatio;p.vx*=.992;p.vy*=.992;p.life-=p.decay;if(p.life<=0){sparks.splice(i,1);continue}ctx.globalAlpha=p.life;ctx.fillStyle='hsl('+p.hue+' 100% '+(55+p.life*25)+'%)';ctx.shadowBlur=14*devicePixelRatio;ctx.shadowColor=ctx.fillStyle;ctx.beginPath();ctx.arc(p.x,p.y,p.size*devicePixelRatio,0,7);ctx.fill()}ctx.globalAlpha=1;ctx.shadowBlur=0;requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-let audio=null,playing=false;function sound(){if(playing)return;playing=true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();let master=audio.createGain();master.gain.value=.045;master.connect(audio.destination);function chime(){let now=audio.currentTime;[523.25,659.25,783.99,1046.5].forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,now+i*.13);g.gain.exponentialRampToValueAtTime(.5,now+i*.13+.025);g.gain.exponentialRampToValueAtTime(.0001,now+i*.13+1.1);o.connect(g);g.connect(master);o.start(now+i*.13);o.stop(now+i*.13+1.2)})}chime();setInterval(chime,2600)}
+let playing=false;function sound(){if(playing)return;playing=true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const audio=new AC();let master=audio.createGain();master.gain.value=.045;master.connect(audio.destination);function chime(){let now=audio.currentTime;[523.25,659.25,783.99,1046.5].forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,now+i*.13);g.gain.exponentialRampToValueAtTime(.5,now+i*.13+.025);g.gain.exponentialRampToValueAtTime(.0001,now+i*.13+1.1);o.connect(g);g.connect(master);o.start(now+i*.13);o.stop(now+i*.13+1.2)})}chime();setInterval(chime,2600)}
 addEventListener('pointerdown',sound,{once:true});setInterval(()=>{if(Math.random()>.25)burst(Math.random()*w,h*(.15+Math.random()*.4))},3600);
 </script></body></html>
